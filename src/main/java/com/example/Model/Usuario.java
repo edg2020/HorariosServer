@@ -16,8 +16,19 @@ public class Usuario {
     @Column(name = "password")
     private String password;
 
+    @Column(name = "status")
+    private boolean status;
+
     @Column(name = "rol")
     private String role;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public String getUsername() {
         return username;
@@ -25,6 +36,14 @@ public class Usuario {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public String getPassword() {
@@ -35,11 +54,11 @@ public class Usuario {
         this.password = password;
     }
 
-    public String getRole() {
-        return role;
+    public boolean isStatus() {
+        return status;
     }
 
-    public void setRole(String role) {
-        this.role = role;
+    public void setStatus(boolean status) {
+        this.status = status;
     }
 }
