@@ -1,7 +1,6 @@
 package com.example.Model;
 
 import jakarta.persistence.*;
-
 import java.sql.Date;
 
 @Entity
@@ -21,9 +20,7 @@ public class Curso {
     @Column(name = "fecha_fin")
     private Date fecha_fin;
 
-    public String getNombre() {
-        return nombre;
-    }
+    public String getNombre() {return nombre;}
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
