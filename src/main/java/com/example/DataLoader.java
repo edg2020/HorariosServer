@@ -24,7 +24,7 @@ public class DataLoader implements CommandLineRunner {
     public void run(String... args) throws Exception {
         LocalDate inicio_fecha = LocalDate.of(2025, 9, 14);
         LocalDate final_fecha = LocalDate.of(2026, 6, 15);
-        
+
         Curso cu1 = new Curso("2025-2026 IESMZ", inicio_fecha, final_fecha);
 
         Curso curso_creado = cursoRepository.save(cu1);

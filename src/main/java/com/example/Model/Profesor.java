@@ -2,91 +2,53 @@ package com.example.Model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Data
 @Table(schema = "profesor")
 public class Profesor {
 
+    @Setter
+    @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
+    @Getter
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", unique = true)
     private Usuario usuario;
 
+    @Setter
+    @Getter
     @Column(name = "dni", unique = true)
     private String dni;
 
+    @Setter
+    @Getter
     @Column(name = "nombre")
     private String nombre;
 
+    @Setter
+    @Getter
     @Column(name = "apellidos")
     private String apellidos;
 
+    @Setter
+    @Getter
     @Column(name = "email", unique = true)
     private String email;
 
+    @Setter
+    @Getter
     @Column(name = "activo")
     private boolean activo;
 
+    @Setter
+    @Getter
     @Column(name = "centro")
     private String centro;
-
-    public Usuario getUsuario() {
-        return usuario;
-    }
-
-    public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
-    }
-
-    public String getDni() {
-        return dni;
-    }
-
-    public void setDni(String dni) {
-        this.dni = dni;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getApellidos() {
-        return apellidos;
-    }
-
-    public void setApellidos(String apellidos) {
-        this.apellidos = apellidos;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
-
-    public String getCentro() {
-        return centro;
-    }
-
-    public void setCentro(String centro) {
-        this.centro = centro;
-    }
 }
