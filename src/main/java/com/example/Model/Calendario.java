@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.sql.Date;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 
 @Entity
@@ -14,7 +12,8 @@ public class Calendario {
 
     @Getter
     @Id
-    private Timestamp id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @Getter
     @ManyToOne(fetch = FetchType.LAZY)
@@ -41,10 +40,8 @@ public class Calendario {
     public Calendario() {
     }
 
-    public Calendario(LocalDate id, Long id_curso,
+    public Calendario(Long id_curso,
                       LocalDate fecha_dia, boolean es_lectivo) {
-
-        this.id = Timestamp.valueOf(id.atStartOfDay());
 
         this.id_curso = new Curso();
         this.id_curso.setId(id_curso);
