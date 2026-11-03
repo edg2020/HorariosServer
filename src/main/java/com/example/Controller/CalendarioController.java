@@ -50,6 +50,12 @@ public class CalendarioController {
                     .body(Map.of("mensaje", "La fecha no existe"));
         }
 
+        if (nuevoStatus) {
+            // Desbloquear
+        } else {
+            // Bloquear
+        }
+
         return null;
     }
 }

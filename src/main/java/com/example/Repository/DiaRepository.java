@@ -15,7 +15,7 @@ public interface DiaRepository extends JpaRepository<Calendario, Timestamp> {
     @Modifying
     @Transactional
     @Query("UPDATE Calendario c SET c.status = :status WHERE c.id = :id")
-    int cambiarStatusDiaById(@Param("id") Timestamp id, @Param("status") boolean status);
+    int cambiarStatusDiaByFecha(@Param("id") Timestamp id, @Param("status") boolean status);
 
     boolean checkFechaExists(Date fecha);
 }
