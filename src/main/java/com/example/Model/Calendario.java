@@ -3,21 +3,22 @@ package com.example.Model;
 import jakarta.persistence.*;
 
 import java.sql.Date;
+import java.sql.Timestamp;
+import java.time.LocalDate;
 
 @Entity
 @Table(schema = "calendario")
 public class Calendario {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Timestamp id;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_curso", unique = true)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_curso")
     private Curso id_curso;
 
     @Column(name = "fecha")
-    private Date fecha;
+    private LocalDate fecha;
 
     @Column(name = "es_lectivo")
     private boolean es_lectivo;
@@ -26,7 +27,7 @@ public class Calendario {
     @Column(name = "status")
     private boolean status = true;
 
-    public Long getId() {
+    public Timestamp getId() {
         return id;
     }
 
@@ -34,7 +35,7 @@ public class Calendario {
         return id_curso;
     }
 
-    public Date getFecha() {
+    public LocalDate getFecha() {
         return fecha;
     }
 
@@ -44,5 +45,20 @@ public class Calendario {
 
     public boolean isStatus() {
         return status;
+    }
+
+    public Calendario() {
+    }
+
+    public Calendario(LocalDate id, Long id_curso,
+                      LocalDate fecha_dia, boolean es_lectivo) {
+
+        this.id = Timestamp.valueOf(id.atStartOfDay());
+
+        this.id_curso = new Curso();
+        this.id_curso.setId(id_curso);
+
+        this.fecha = fecha_dia;
+        this.es_lectivo = es_lectivo;
     }
 }
