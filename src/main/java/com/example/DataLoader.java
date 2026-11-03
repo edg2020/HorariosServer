@@ -37,7 +37,6 @@ public class DataLoader implements CommandLineRunner {
             LocalDate dia = fecha.plusDays(i);
 
             Calendario calendario = new Calendario(
-                    dia,
                     id_curso,
                     dia,
                     true
