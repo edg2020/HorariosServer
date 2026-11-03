@@ -22,7 +22,7 @@ public class Calendario {
 
     @Getter
     @Setter
-    @Column(name = "fecha")
+    @Column(name = "fecha", unique = true)
     private LocalDate fecha;
 
     @Getter
