@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -35,29 +36,20 @@ public class CalendarioController {
     }
 
     private ResponseEntity<?> cambiarEstado(String fecha, boolean nuevoStatus) {
-        Timestamp id;
+        Date fecha_date;
+
         try {
-            id = Timestamp.valueOf(LocalDate.parse(fecha).atStartOfDay());
-        } catch (DateTimeParseException e) {
+            fecha_date = Date.valueOf(fecha);
+        } catch (Exception E) {
             return ResponseEntity.badRequest()
-                    .body(Map.of("mensaje", "Formato de fecha invalido, usa yyyy-MM-dd"));
+                    .body(Map.of("mensaje", "La fecha esta mal formateada"));
         }
 
-        Calendario calendario = diaRepository.findById(id).orElse(null);
-
-        if (calendario == null) {
+        if (!diaRepository.checkFechaExists(fecha_date)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("mensaje", "El dia no existe"));
+                    .body(Map.of("mensaje", "La fecha no existe"));
         }
 
-        if (calendario.isStatus() == nuevoStatus) {
-            return ResponseEntity.ok()
-                    .body(Map.of("mensaje", nuevoStatus ? "El dia ya esta desbloqueado" : "El dia ya esta bloqueado"));
-        }
-
-        diaRepository.cambiarStatusDiaById(id, nuevoStatus);
-
-        return ResponseEntity.ok()
-                .body(Map.of("mensaje", nuevoStatus ? "El dia ha sido desbloqueado correctamente" : "El dia ha sido bloqueado correctamente"));
+        return null;
     }
 }
