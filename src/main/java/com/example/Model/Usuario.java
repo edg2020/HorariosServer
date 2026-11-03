@@ -17,10 +17,15 @@ public class Usuario {
     private String password;
 
     @Column(name = "status")
-    private boolean status;
+    private boolean status = true;
 
     @Column(name = "rol")
     private String role;
+
+    public Usuario(String username, String password) {
+        this.username = username;
+        this.password = password;
+    }
 
     public Long getId() {
         return id;

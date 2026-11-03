@@ -20,5 +20,5 @@ public class UsuarioController {
     public List<Usuario> getUsuarios() {
         return usuarioRepository.findAll();
     }
-    
+
 }
