@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.Map;
 
 @RestController
@@ -32,10 +33,10 @@ public class CalendarioController {
     }
 
     private ResponseEntity<?> cambiarEstado(String fecha, boolean nuevoStatus) {
-        Date fecha_date;
+        LocalDate fecha_date;
 
         try {
-            fecha_date = Date.valueOf(fecha);
+            fecha_date = LocalDate.parse(fecha);
         } catch (Exception E) {
             return ResponseEntity.badRequest()
                     .body(Map.of("mensaje", "La fecha esta mal formateada"));
