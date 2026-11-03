@@ -1,8 +1,10 @@
 package com.example.Model;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
 @Entity
+@Data
 @Table(schema = "profesor")
 public class Profesor {
 
