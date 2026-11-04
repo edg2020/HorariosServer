@@ -32,7 +32,7 @@ public class Usuario {
     @Setter
     @Getter
     @Column(name = "rol")
-    private String role;
+    private String role = "user";
 
     public Usuario() {
     }
