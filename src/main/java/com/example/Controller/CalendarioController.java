@@ -1,5 +1,6 @@
 package com.example.Controller;
 
+import com.example.Model.Calendario;
 import com.example.Repository.DiaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -42,14 +43,22 @@ public class CalendarioController {
                     .body(Map.of("mensaje", "La fecha esta mal formateada"));
         }
 
-        if (!diaRepository.existsByFecha(fecha_date)) {
+        Calendario calendario = diaRepository.findByFecha(fecha_date)
+                .orElse(null);
+
+        if (calendario == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("mensaje", "La fecha no existe"));
+        }
+
+        if (calendario.isStatus() == nuevoStatus) {
+            return ResponseEntity.ok()
+                    .body(Map.of("mensaje", "El status a actualizar es el mismo al actual"));
         }
 
         diaRepository.cambiarStatusDiaByFecha(fecha_date, nuevoStatus);
 
         return ResponseEntity.ok()
-                .body(Map.of("mensaje", "Status cambiado"));
+                .body(Map.of("mensaje", nuevoStatus ? "El dia ha sido desbloqueado" : "El dia ha sido bloqueado"));
     }
 }

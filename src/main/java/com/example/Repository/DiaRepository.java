@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.util.Optional;
 
 public interface DiaRepository extends JpaRepository<Calendario, Timestamp> {
 
@@ -18,5 +19,6 @@ public interface DiaRepository extends JpaRepository<Calendario, Timestamp> {
     @Query("UPDATE Calendario c SET c.status = :status WHERE c.fecha = :fecha")
     int cambiarStatusDiaByFecha(@Param("fecha") LocalDate fecha, @Param("status") boolean status);
 
-    boolean existsByFecha(LocalDate fecha);
+    Optional<Calendario> findByFecha(LocalDate fecha);
+
 }
