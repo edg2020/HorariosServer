@@ -4,10 +4,7 @@ import com.example.Model.Calendario;
 import com.example.Repository.DiaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.sql.Date;
 import java.time.LocalDate;
@@ -28,9 +25,25 @@ public class CalendarioController {
         return cambiarEstado(fecha, false);
     }
 
+    @PostMapping("/bloquear")
+    public ResponseEntity<?> bloquearPorRango(
+            @RequestParam("from") String fecha_from,
+            @RequestParam("to") String fecha_to
+    ) {
+        
+    }
+
     @PostMapping("/desbloquear/{fecha}")
     public ResponseEntity<?> desbloquearDia(@PathVariable String fecha) {
         return cambiarEstado(fecha, true);
+    }
+
+    @PostMapping("/desbloquear")
+    public ResponseEntity<?> desbloquearPorRango(
+            @RequestParam("from") String fecha_from,
+            @RequestParam("to") String fecha_to
+    ) {
+
     }
 
     private ResponseEntity<?> cambiarEstado(String fecha, boolean nuevoStatus) {
