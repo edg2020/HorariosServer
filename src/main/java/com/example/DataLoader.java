@@ -22,27 +22,27 @@ public class DataLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        LocalDate inicio_fecha = LocalDate.of(2025, 9, 14);
-        LocalDate final_fecha = LocalDate.of(2026, 6, 15);
+        // LocalDate final_fecha = LocalDate.of(2026, 6, 15);
+        // LocalDate inicio_fecha = LocalDate.of(2025, 9, 14);
 
-        Curso cu1 = new Curso("2025-2026 IESMZ", inicio_fecha, final_fecha);
+        // Curso cu1 = new Curso("2025-2026 IESMZ", inicio_fecha, final_fecha);
 
-        Curso curso_creado = cursoRepository.save(cu1);
-        Long id_curso = curso_creado.getId();
+        // Curso curso_creado = cursoRepository.save(cu1);
+        // Long id_curso = curso_creado.getId();
 
         // Fecha inicio
-        LocalDate fecha = LocalDate.of(2026, 11, 2);
+        // LocalDate fecha = LocalDate.of(2026, 11, 2);
 
-        for (int i = 0; i < 5; i++) {
-            LocalDate dia = fecha.plusDays(i);
+        // for (int i = 0; i < 5; i++) {
+        //     LocalDate dia = fecha.plusDays(i);
 
-            Calendario calendario = new Calendario(
-                    id_curso,
-                    dia,
-                    true
-            );
+        //     Calendario calendario = new Calendario(
+        //            id_curso,
+        //            dia,
+        //            true
+        //     );
 
-            diaRepository.save(calendario);
-        }
+        //     diaRepository.save(calendario);
+        // }
     }
 }

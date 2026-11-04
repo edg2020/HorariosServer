@@ -36,7 +36,6 @@ public class Calendario {
     @Column(name = "status")
     private boolean status = true;
 
-
     public Calendario() {
     }
 
