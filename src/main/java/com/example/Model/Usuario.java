@@ -34,6 +34,17 @@ public class Usuario {
     @Column(name = "rol")
     private String role;
 
+    public Usuario() {
+    }
+
+    public Usuario(Long id, String username, String password, boolean status, String role) {
+        this.id = id;
+        this.username = username;
+        this.password = password;
+        this.status = status;
+        this.role = role;
+    }
+
     public Usuario(String username, String password) {
         this.username = username;
         this.password = password;
