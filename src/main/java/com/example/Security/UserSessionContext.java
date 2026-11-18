@@ -1,0 +1,19 @@
+package com.example.Security;
+
+public class UserSessionContext {
+
+    private static final ThreadLocal<UserSession> CONTEXT =
+            new ThreadLocal<>();
+
+    public static void set(UserSession session) {
+        CONTEXT.set(session);
+    }
+
+    public static UserSession get() {
+        return CONTEXT.get();
+    }
+
+    public static void clear() {
+        CONTEXT.remove();
+    }
+}

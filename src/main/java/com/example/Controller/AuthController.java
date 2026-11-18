@@ -3,6 +3,8 @@ package com.example.Controller;
 import com.example.Model.Usuario;
 import com.example.Repository.AuthRepository;
 import com.example.dto.AuthRequest;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,7 +25,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
+    public ResponseEntity<?> login(HttpServletResponse response, @RequestBody AuthRequest authRequest) {
         if (authRequest.getUsername() == null || authRequest.getPassword() == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("mensaje", "Falta el usuario o la contraseña"));
@@ -50,6 +52,14 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("mensaje", "Credenciales incorrectas"));
         }
+
+        // Pasarle la cookie al cliente
+        Cookie cookie = new Cookie("user", user.getId().toString());
+
+        cookie.setMaxAge(0);
+        cookie.setPath("/");
+
+        response.addCookie(cookie);
 
         return ResponseEntity.ok(Map.of("mensaje", "Inicio de sesión correcto"));
     }
