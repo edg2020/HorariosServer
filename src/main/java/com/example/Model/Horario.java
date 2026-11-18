@@ -10,6 +10,7 @@ import java.sql.Time;
 @Table(schema = "horario")
 public class Horario {
 
+    @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
