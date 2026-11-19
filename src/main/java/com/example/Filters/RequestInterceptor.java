@@ -46,8 +46,6 @@ public class RequestInterceptor extends OncePerRequestFilter {
                 session.setAuthenticated(true);
                 session.setUsername(username);
                 session.setRole(userRole);
-
-                System.out.println(username + " -> " + userRole);
             }
 
             UserSessionContext.set(session);
