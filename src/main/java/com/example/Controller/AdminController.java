@@ -1,36 +1,55 @@
+
 package com.example.Controller;
 
 import com.example.Model.Profesor;
 import com.example.Model.Usuario;
 import com.example.Repository.ProfesorRepository;
-
 import com.example.Repository.UsuarioRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
 
-    @Autowired
     private ProfesorRepository profesorRepository;
-
-    @Autowired
     private UsuarioRepository usuarioRepository;
+
+    public AdminController(
+            ProfesorRepository profesorRepository,
+            UsuarioRepository usuarioRepository) {
+        this.profesorRepository = profesorRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    @RequestMapping("/usuario")
+    public class UsuarioController {
+
+        @GetMapping("")
+        public List<Usuario> getUsuarios() {
+            return usuarioRepository.findAll();
+        }
+
+        @PostMapping("/crear")
+        public ResponseEntity<?> crearUsuario(@RequestBody CrearUsuarioRequest usuarioReuest) {
+            return ResponseEntity.ok(Map.of("mensaje", "Usuario creado correctamente"));
+        }
+    }
 
     @RequestMapping("/editar")
     public class EditarController {
 
         @PutMapping("/profesor")
-        public ResponseEntity<Profesor> editarProfesor(@RequestBody Profesor profesor) {
+        public ResponseEntity<Profesor> editarProfesor(
+                @RequestBody Profesor profesor) {
 
-            Optional<Profesor> profesorExistente = profesorRepository.findById(profesor.getId());
+            Optional<Profesor> profesorExistente =
+                    profesorRepository.findById(profesor.getId());
 
             if (profesorExistente.isPresent()) {
 
@@ -52,9 +71,11 @@ public class AdminController {
         }
 
         @PutMapping("/usuario")
-        public ResponseEntity<Usuario> editarUsuario(@RequestBody Usuario usuario) {
+        public ResponseEntity<Usuario> editarUsuario(
+                @RequestBody Usuario usuario) {
 
-            Optional<Usuario> usuarioExistente = usuarioRepository.findById(usuario.getId());
+            Optional<Usuario> usuarioExistente =
+                    usuarioRepository.findById(usuario.getId());
 
             if (usuarioExistente.isPresent()) {
 
@@ -71,6 +92,5 @@ public class AdminController {
 
             return ResponseEntity.notFound().build();
         }
-
     }
 }
