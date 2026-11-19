@@ -49,18 +49,27 @@ public class AuthController {
                     .body(Map.of("mensaje", "El usuario no existe"));
         }
 
-        if (!password.equals(user.getPassword())) {
+        // Verificar la contraseña con bcrypt
+        BCrypt.Result result = BCrypt.verifyer()
+                .verify(password.toCharArray(), user.getPassword());
+
+        if (!result.verified) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("mensaje", "Credenciales incorrectas"));
         }
 
         // Pasarle la cookie al cliente
-        Cookie cookie = new Cookie("user", user.getId().toString());
+        Cookie cookie_username = new Cookie("username", user.getUsername().toString());
+        Cookie cookie_role = new Cookie("user_role", user.getRole().toString());
 
-        cookie.setMaxAge(0);
-        cookie.setPath("/");
+        cookie_username.setMaxAge(0);
+        cookie_username.setPath("/");
 
-        response.addCookie(cookie);
+        cookie_role.setMaxAge(0);
+        cookie_role.setPath("/");
+
+        response.addCookie(cookie_username);
+        response.addCookie(cookie_role);
 
         return ResponseEntity.ok(Map.of("mensaje", "Inicio de sesión correcto"));
     }
@@ -88,7 +97,11 @@ public class AuthController {
                     .body(Map.of("mensaje", "El usuario ya existe"));
         }
 
-        Usuario user = new Usuario(username, password);
+        // hashear la contraseña para meterla en la base de datos
+        String hash = BCrypt.withDefaults()
+                .hashToString(12, password.toCharArray());
+
+        Usuario user = new Usuario(username, hash);
         authRepository.save(user);
 
         return ResponseEntity.ok(Map.of("mensaje", "El usuario ha sido registrado correctamente"));

@@ -25,6 +25,6 @@ public class SolicitudController {
     ) {
         UserSession userSession = UserSessionContext.get();
 
-        return ResponseEntity.ok("hi " + userSession.getUsername());
+        return ResponseEntity.ok("hi " + userSession.getUsername() + " Rol: " + userSession.getRole());
     }
 }
