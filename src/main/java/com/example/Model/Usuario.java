@@ -1,10 +1,12 @@
 package com.example.Model;
 
 import jakarta.persistence.*;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@Data
 @Table(schema = "usuario")
 public class Usuario {
 
