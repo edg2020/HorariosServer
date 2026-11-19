@@ -18,7 +18,7 @@ public class Horario {
     @Getter
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "profesor_id", unique = true)
-    private Profesor profesor;
+    private Profesor profesor_id;
 
     @Setter
     @Getter
