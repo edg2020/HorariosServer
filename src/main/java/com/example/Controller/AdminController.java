@@ -1,4 +1,3 @@
-
 package com.example.Controller;
 
 import com.example.Model.Profesor;
@@ -36,7 +35,7 @@ public class AdminController {
         }
 
         @PostMapping("/crear")
-        public ResponseEntity<?> crearUsuario(@RequestBody CrearUsuarioRequest usuarioReuest) {
+        public ResponseEntity<?> crearUsuario(@RequestBody Usuario usuarioReuest) {
             return ResponseEntity.ok(Map.of("mensaje", "Usuario creado correctamente"));
         }
     }

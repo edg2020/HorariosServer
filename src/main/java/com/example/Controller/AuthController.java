@@ -29,7 +29,10 @@ public class AuthController {
     public ResponseEntity<?> login(HttpServletResponse response, @RequestBody AuthRequest authRequest) {
         if (authRequest.getUsername() == null || authRequest.getPassword() == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("mensaje", "Falta el usuario o la contraseña"));
+                    .body(Map.of(
+                            "status", false,
+                            "mensaje", "Falta el usuario o la contraseña"
+                    ));
         }
 
         String username = authRequest.getUsername();
@@ -37,7 +40,10 @@ public class AuthController {
 
         if (username.trim().isEmpty() || password.trim().isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("mensaje", "Falta el usuario o la contraseña"));
+                    .body(Map.of(
+                            "status", false,
+                            "mensaje", "Falta el usuario o la contraseña"
+                    ));
         }
 
         Usuario user = authRepository
@@ -46,7 +52,10 @@ public class AuthController {
 
         if (user == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("mensaje", "El usuario no existe"));
+                    .body(Map.of(
+                            "status", false,
+                            "mensaje", "El usuario no existe"
+                    ));
         }
 
         // Verificar la contraseña con bcrypt
@@ -55,7 +64,10 @@ public class AuthController {
 
         if (!result.verified) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("mensaje", "Credenciales incorrectas"));
+                    .body(Map.of(
+                            "status", false,
+                            "mensaje", "Credenciales incorrectas"
+                    ));
         }
 
         // Pasarle la cookie al cliente
@@ -71,14 +83,20 @@ public class AuthController {
         response.addCookie(cookie_username);
         response.addCookie(cookie_role);
 
-        return ResponseEntity.ok(Map.of("mensaje", "Inicio de sesión correcto"));
+        return ResponseEntity.ok(Map.of(
+                "status", true,
+                "mensaje", "Inicio de sesión correcto"
+        ));
     }
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody AuthRequest authRequest) {
         if (authRequest.getUsername() == null || authRequest.getPassword() == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("mensaje", "Falta el usuario o la contraseña"));
+                    .body(Map.of(
+                            "status", false,
+                            "mensaje", "Falta el usuario o la contraseña"
+                    ));
         }
 
         String username = authRequest.getUsername();
@@ -86,7 +104,10 @@ public class AuthController {
 
         if (username.trim().isEmpty() || password.trim().isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("mensaje", "Falta el usuario o la contraseña"));
+                    .body(Map.of(
+                            "status", false,
+                            "mensaje", "Falta el usuario o la contraseña"
+                    ));
         }
 
         boolean userExists = authRepository
@@ -94,16 +115,21 @@ public class AuthController {
 
         if (userExists) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("mensaje", "El usuario ya existe"));
+                    .body(Map.of(
+                            "status", false,
+                            "mensaje", "El usuario ya existe"
+                    ));
         }
 
-        // hashear la contraseña para meterla en la base de datos
         String hash = BCrypt.withDefaults()
                 .hashToString(12, password.toCharArray());
 
         Usuario user = new Usuario(username, hash);
         authRepository.save(user);
 
-        return ResponseEntity.ok(Map.of("mensaje", "El usuario ha sido registrado correctamente"));
+        return ResponseEntity.ok(Map.of(
+                "status", false,
+                "mensaje", "El usuario ha sido registrado correctamente"
+        ));
     }
 }
