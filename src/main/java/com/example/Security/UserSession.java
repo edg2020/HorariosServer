@@ -33,4 +33,13 @@ public class UserSession {
     public void setRole(String role) {
         this.role = role;
     }
+
+    @Override
+    public String toString() {
+        return "UserSession{" +
+                "authenticated=" + authenticated +
+                ", username='" + username + '\'' +
+                ", role='" + role + '\'' +
+                '}';
+    }
 }

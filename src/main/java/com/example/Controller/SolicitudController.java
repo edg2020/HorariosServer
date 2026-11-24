@@ -1,17 +1,13 @@
 package com.example.Controller;
 
-import com.example.Model.Solicitud;
 import com.example.Repository.SolicitudRepository;
 
 import com.example.Security.UserSession;
 import com.example.Security.UserSessionContext;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
-
-@RestController
+@RestController("solicitudController")
 @RequestMapping("/api/solicitud")
 public class SolicitudController {
     private final SolicitudRepository solicitudRepository;

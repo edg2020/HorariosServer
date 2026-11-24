@@ -1,5 +1,6 @@
 package com.example.Model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.Getter;
@@ -44,6 +45,7 @@ public class Profesor {
 
     @Setter
     @Getter
+    @JsonIgnore
     @Column(name = "activo")
     private boolean activo;
 

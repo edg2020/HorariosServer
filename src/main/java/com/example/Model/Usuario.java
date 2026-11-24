@@ -1,5 +1,6 @@
 package com.example.Model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.Getter;
@@ -13,6 +14,7 @@ public class Usuario {
     @Setter
     @Getter
     @Id
+    @JsonIgnore
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -23,11 +25,13 @@ public class Usuario {
 
     @Setter
     @Getter
+    @JsonIgnore
     @Column(name = "password")
     private String password;
 
     @Setter
     @Getter
+    @JsonIgnore
     @Column(name = "status")
     private boolean status = true;
 

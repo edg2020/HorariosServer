@@ -1,10 +1,13 @@
 package com.example.Controller;
 
+import com.example.Model.Session;
 import com.example.Model.Usuario;
 import com.example.Repository.AuthRepository;
+import com.example.Service.JwtService;
 import com.example.dto.AuthRequest;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,11 +18,14 @@ import at.favre.lib.crypto.bcrypt.BCrypt;
 
 import java.util.Map;
 
-@RestController
+@RestController("authController")
 @RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthRepository authRepository;
+
+    @Autowired
+    private JwtService jwtService;
 
     public AuthController(AuthRepository authRepository) {
         this.authRepository = authRepository;
@@ -58,7 +64,6 @@ public class AuthController {
                     ));
         }
 
-        // Verificar la contraseña con bcrypt
         BCrypt.Result result = BCrypt.verifyer()
                 .verify(password.toCharArray(), user.getPassword());
 
@@ -70,18 +75,14 @@ public class AuthController {
                     ));
         }
 
-        // Pasarle la cookie al cliente
-        Cookie cookie_username = new Cookie("username", user.getUsername().toString());
-        Cookie cookie_role = new Cookie("user_role", user.getRole().toString());
+        String token = jwtService.generateToken(user.getId(), user.getUsername(), user.getRole());
 
-        cookie_username.setMaxAge(0);
-        cookie_username.setPath("/");
+        Cookie cookie = new Cookie("token", token);
 
-        cookie_role.setMaxAge(0);
-        cookie_role.setPath("/");
+        cookie.setMaxAge(0);
+        cookie.setPath("/");
 
-        response.addCookie(cookie_username);
-        response.addCookie(cookie_role);
+        response.addCookie(cookie);
 
         return ResponseEntity.ok(Map.of(
                 "status", true,

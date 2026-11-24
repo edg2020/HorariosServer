@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
 
-@RestController
+@RestController("calendarioController")
 @RequestMapping("/api/calendario")
 public class CalendarioController {
 

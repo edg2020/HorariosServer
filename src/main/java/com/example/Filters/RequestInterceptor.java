@@ -1,12 +1,17 @@
 package com.example.Filters;
 
+import com.example.Model.Session;
 import com.example.Security.UserSession;
 import com.example.Security.UserSessionContext;
+import com.example.Service.JwtService;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -14,6 +19,10 @@ import java.io.IOException;
 
 @Component
 public class RequestInterceptor extends OncePerRequestFilter {
+
+    @Autowired
+    private JwtService jwtService;
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -25,26 +34,19 @@ public class RequestInterceptor extends OncePerRequestFilter {
 
             Cookie[] cookies = request.getCookies();
 
-            String username = null;
-            String userRole = null;
-
             if (cookies != null) {
                 for (Cookie cookie : cookies) {
                     switch (cookie.getName()) {
-                        case "username":
-                            username = cookie.getValue();
-                            break;
-                        case "user_role":
-                            userRole = cookie.getValue();
-                            break;
+                        case "token":
+                            Session session_extraida = jwtService.verifyAndExtract(cookie.getValue());
+
+                            if (session_extraida != null) {
+                                session.setAuthenticated(true);
+                                session.setUsername(session_extraida.getUsername());
+                                session.setRole(session_extraida.getRole());
+                            }
                     }
                 }
-            }
-
-            if (username != null && userRole != null) {
-                session.setAuthenticated(true);
-                session.setUsername(username);
-                session.setRole(userRole);
             }
 
             UserSessionContext.set(session);

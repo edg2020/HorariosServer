@@ -20,6 +20,8 @@ public class AdminInterceptor implements HandlerInterceptor {
 
         UserSession userSession = UserSessionContext.get();
 
+        System.out.println(userSession.toString());
+
         if (userSession == null || !"admin".equals(userSession.getRole())) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return false;

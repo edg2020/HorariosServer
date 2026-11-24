@@ -28,6 +28,7 @@ public class Solicitud {
     @JoinColumn(name = "id_curso", unique = true)
     private Curso curso;
 
+    // Cuando se ha realizado la solicitud
     @Setter
     @Getter
     @Column(name = "fecha_solicitud")
