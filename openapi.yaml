@@ -1,29 +1,42 @@
 openapi: 3.0.1
 info:
   title: API de Gestión de Horarios
-  description: API REST para la gestión de profesores, usuarios, autenticación y bloqueo/desbloqueo de días del calendario escolar.
+  description: API REST para gestionar profesores, usuarios, cursos, solicitudes y el calendario escolar. La autenticación
+    se hace con una cookie `token` (JWT) que se obtiene en el login.
   contact:
     name: Equipo Horarios
-  version: "1.0"
+  version: '1.0'
 servers:
   - url: http://localhost:8080
     description: Servidor local
+security:
+  - cookieAuth: []
 tags:
   - name: Autenticación
-    description: Inicio de sesión y registro de usuarios
+    description: Registro e inicio de sesión (público)
+  - name: Perfil
+    description: Datos del usuario que ha iniciado sesión
   - name: Calendario
     description: Bloqueo y desbloqueo de días
-  - name: Profesores
-    description: Consulta de profesores
-  - name: Usuarios
-    description: Consulta de usuarios
+  - name: Solicitudes
+    description: Solicitudes de los profesores
+  - name: Admin - Cursos
+    description: Gestión de cursos (solo admin)
+  - name: Admin - Profesores
+    description: Gestión de profesores (solo admin)
+  - name: Admin - Usuarios
+    description: Gestión de usuarios (solo admin)
+  - name: Admin - Solicitudes
+    description: Consulta de solicitudes (solo admin)
 paths:
   /api/auth/login:
     post:
-      tags: [Autenticación]
+      tags:
+        - Autenticación
       summary: Iniciar sesión
-      description: Valida las credenciales de un usuario. Devuelve 200 si el usuario existe y la contraseña coincide.
+      description: Comprueba usuario y contraseña. Si son correctos guarda la cookie 'token' (JWT).
       operationId: login
+      security: []
       requestBody:
         required: true
         content:
@@ -31,36 +44,50 @@ paths:
             schema:
               $ref: '#/components/schemas/AuthRequest'
       responses:
-        "200":
+        '200':
           description: Inicio de sesión correcto
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Mensaje' }
-              example: { mensaje: Inicio de sesión correcto }
-        "400":
-          description: Falta el usuario o la contraseña (nulos o vacíos)
+              schema:
+                $ref: '#/components/schemas/Respuesta'
+              example:
+                status: true
+                mensaje: Inicio de sesión correcto
+        '400':
+          description: Falta usuario o contraseña
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Mensaje' }
-              example: { mensaje: Falta el usuario o la contraseña }
-        "401":
-          description: Contraseña incorrecta
+              schema:
+                $ref: '#/components/schemas/Respuesta'
+              example:
+                status: false
+                mensaje: Falta el usuario o la contraseña
+        '401':
+          description: Credenciales incorrectas
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Mensaje' }
-              example: { mensaje: Credenciales incorrectas }
-        "404":
+              schema:
+                $ref: '#/components/schemas/Respuesta'
+              example:
+                status: false
+                mensaje: Credenciales incorrectas
+        '404':
           description: El usuario no existe
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Mensaje' }
-              example: { mensaje: El usuario no existe }
+              schema:
+                $ref: '#/components/schemas/Respuesta'
+              example:
+                status: false
+                mensaje: El usuario no existe
   /api/auth/register:
     post:
-      tags: [Autenticación]
+      tags:
+        - Autenticación
       summary: Registrar un usuario
-      description: "Crea un nuevo usuario con el username y password indicados. Nota: si el username ya existe, la API responde 404 (comportamiento actual)."
+      description: Crea una cuenta nueva con rol 'user'. La contraseña se guarda cifrada.
       operationId: register
+      security: []
       requestBody:
         required: true
         content:
@@ -68,146 +95,566 @@ paths:
             schema:
               $ref: '#/components/schemas/AuthRequest'
       responses:
-        "200":
-          description: Usuario registrado correctamente
+        '200':
+          description: Usuario registrado
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Mensaje' }
-              example: { mensaje: El usuario ha sido registrado correctamente }
-        "400":
-          description: Falta el usuario o la contraseña (nulos o vacíos)
+              schema:
+                $ref: '#/components/schemas/Respuesta'
+              example:
+                status: false
+                mensaje: El usuario ha sido registrado correctamente
+        '400':
+          description: Falta usuario o contraseña
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Mensaje' }
-              example: { mensaje: Falta el usuario o la contraseña }
-        "404":
+              schema:
+                $ref: '#/components/schemas/Respuesta'
+        '404':
           description: El usuario ya existe
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Mensaje' }
-              example: { mensaje: El usuario ya existe }
-  /api/calendario/bloquear/{fecha}:
-    post:
-      tags: [Calendario]
-      summary: Bloquear un día
-      description: Marca el día como bloqueado (status = false). Si ya estaba bloqueado, devuelve 200 indicando que el estado es el mismo.
-      operationId: bloquearDia
-      parameters:
-        - $ref: '#/components/parameters/Fecha'
-      responses:
-        "200":
-          description: Día bloqueado, o ya estaba en ese estado
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Mensaje' }
-              examples:
-                bloqueado: { value: { mensaje: El dia ha sido bloqueado } }
-                sinCambios: { value: { mensaje: El status a actualizar es el mismo al actual } }
-        "400":
-          $ref: '#/components/responses/FechaMalFormateada'
-        "404":
-          $ref: '#/components/responses/FechaNoExiste'
-  /api/calendario/desbloquear/{fecha}:
-    post:
-      tags: [Calendario]
-      summary: Desbloquear un día
-      description: Marca el día como desbloqueado (status = true). Si ya estaba desbloqueado, devuelve 200 indicando que el estado es el mismo.
-      operationId: desbloquearDia
-      parameters:
-        - $ref: '#/components/parameters/Fecha'
-      responses:
-        "200":
-          description: Día desbloqueado, o ya estaba en ese estado
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Mensaje' }
-              examples:
-                desbloqueado: { value: { mensaje: El dia ha sido desbloqueado } }
-                sinCambios: { value: { mensaje: El status a actualizar es el mismo al actual } }
-        "400":
-          $ref: '#/components/responses/FechaMalFormateada'
-        "404":
-          $ref: '#/components/responses/FechaNoExiste'
-  /api/profesores:
+              schema:
+                $ref: '#/components/schemas/Respuesta'
+              example:
+                status: false
+                mensaje: El usuario ya existe
+  /api/usuario/profile:
     get:
-      tags: [Profesores]
-      summary: Listar profesores
-      description: Devuelve todos los profesores registrados.
-      operationId: getProfesores
+      tags:
+        - Perfil
+      summary: Ver mi usuario
+      operationId: getPerfilUsuario
       responses:
-        "200":
+        '200':
+          description: Datos del usuario
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  user:
+                    $ref: '#/components/schemas/Usuario'
+        '401':
+          description: No has iniciado sesión
+      description: Devuelve los datos del usuario que ha iniciado sesión.
+  /api/profesor/profile:
+    get:
+      tags:
+        - Perfil
+      summary: Ver mi ficha de profesor
+      operationId: getPerfilProfesor
+      responses:
+        '200':
+          description: Datos del profesor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  user:
+                    $ref: '#/components/schemas/Profesor'
+      description: Devuelve la ficha de profesor del usuario que ha iniciado sesión.
+  /api/calendario/bloquear:
+    post:
+      tags:
+        - Calendario
+      summary: Bloquear un rango de días
+      description: Marca como bloqueados todos los días entre 'from' y 'to' (incluidos).
+      operationId: bloquearRango
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: Rango bloqueado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+              example:
+                mensaje: El rango de fechas ha sido bloqueado correctamente
+        '400':
+          description: Fechas mal formateadas o from posterior a to
+        '401':
+          description: No has iniciado sesión
+  /api/calendario/desbloquear:
+    post:
+      tags:
+        - Calendario
+      summary: Desbloquear un rango de días
+      description: Marca como desbloqueados todos los días entre 'from' y 'to' (incluidos).
+      operationId: desbloquearRango
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+      responses:
+        '200':
+          description: Rango desbloqueado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+              example:
+                mensaje: El rango de fechas ha sido desbloqueado correctamente
+        '400':
+          description: Fechas mal formateadas o from posterior a to
+        '401':
+          description: No has iniciado sesión
+  /api/solicitud/elegir:
+    get:
+      tags:
+        - Solicitudes
+      summary: Elegir días (en desarrollo)
+      description: 'Todavía no implementado: devuelve un saludo con el usuario y su rol.'
+      operationId: elegirDias
+      responses:
+        '200':
+          description: Saludo
+          content:
+            text/plain:
+              example: 'hi jperez Rol: user'
+        '401':
+          description: No has iniciado sesión
+  /api/admin/cursos:
+    get:
+      tags:
+        - Admin - Cursos
+      summary: Listar cursos
+      operationId: adminGetCursos
+      responses:
+        '200':
+          description: Lista de cursos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Curso'
+        '401':
+          description: No eres admin
+      description: Devuelve todos los cursos.
+  /api/admin/cursos/crear:
+    post:
+      tags:
+        - Admin - Cursos
+      summary: Crear un curso
+      description: Crea un curso. No permite dos cursos con el mismo nombre.
+      operationId: adminCrearCurso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CursoRequest'
+      responses:
+        '200':
+          description: Curso creado o nombre repetido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+              examples:
+                creado:
+                  value:
+                    mensaje: Curso creado correctamente
+                duplicado:
+                  value:
+                    mensaje: Curso con ese nombre ya existe
+        '401':
+          description: No eres admin
+  /api/admin/cursos/editar:
+    put:
+      tags:
+        - Admin - Cursos
+      summary: Editar un curso
+      operationId: adminEditarCurso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Curso'
+      responses:
+        '200':
+          description: Curso editado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+              example:
+                mensaje: Curso editado correctamente
+        '404':
+          description: El curso no existe
+        '401':
+          description: No eres admin
+      description: Cambia nombre y fechas de un curso existente.
+  /api/admin/profesores:
+    get:
+      tags:
+        - Admin - Profesores
+      summary: Listar profesores
+      operationId: adminGetProfesores
+      responses:
+        '200':
           description: Lista de profesores
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Profesor' }
-  /api/usuarios:
-    get:
-      tags: [Usuarios]
-      summary: Listar usuarios
-      description: Devuelve todos los usuarios registrados.
-      operationId: getUsuarios
+                items:
+                  $ref: '#/components/schemas/Profesor'
+        '401':
+          description: No eres admin
+      description: Devuelve todos los profesores.
+  /api/admin/profesores/crear:
+    post:
+      tags:
+        - Admin - Profesores
+      summary: Crear un profesor
+      description: Crea a la vez el usuario (rol 'profesor') y su ficha de profesor.
+      operationId: adminCrearProfesor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfesorRequest'
       responses:
-        "200":
+        '200':
+          description: Profesor creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+              example:
+                mensaje: Profesor creado correctamente
+        '401':
+          description: No eres admin
+  /api/admin/profesores/editar:
+    put:
+      tags:
+        - Admin - Profesores
+      summary: Editar un profesor (en desarrollo)
+      description: 'En desarrollo: todavía no guarda cambios.'
+      operationId: adminEditarProfesor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Profesor'
+      responses:
+        '200':
+          description: Respuesta sin cambios guardados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          description: No eres admin
+  /api/admin/usuarios:
+    get:
+      tags:
+        - Admin - Usuarios
+      summary: Listar usuarios
+      operationId: adminGetUsuarios
+      responses:
+        '200':
           description: Lista de usuarios
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Usuario' }
+                items:
+                  $ref: '#/components/schemas/Usuario'
+        '401':
+          description: No eres admin
+      description: Devuelve todos los usuarios.
+  /api/admin/usuarios/crear:
+    post:
+      tags:
+        - Admin - Usuarios
+      summary: Crear un usuario
+      operationId: adminCrearUsuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequest'
+      responses:
+        '200':
+          description: Usuario creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+              example:
+                mensaje: Usuario creado correctamente
+        '401':
+          description: No eres admin
+      description: Crea un usuario.
+  /api/admin/usuarios/editar:
+    put:
+      tags:
+        - Admin - Usuarios
+      summary: Editar un usuario (en desarrollo)
+      description: 'En desarrollo: todavía no guarda cambios.'
+      operationId: adminEditarUsuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Usuario'
+      responses:
+        '200':
+          description: Respuesta sin cambios guardados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          description: No eres admin
+  /api/admin/solicitudes:
+    get:
+      tags:
+        - Admin - Solicitudes
+      summary: Listar solicitudes
+      operationId: adminGetSolicitudes
+      responses:
+        '200':
+          description: Lista de solicitudes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Solicitud'
+        '401':
+          description: No eres admin
+      description: Devuelve todas las solicitudes de los profesores.
 components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: token
+      description: JWT que se guarda al hacer login.
   parameters:
-    Fecha:
-      name: fecha
-      in: path
+    From:
+      name: from
+      in: query
       required: true
-      description: Fecha en formato ISO yyyy-MM-dd
-      schema: { type: string, format: date }
-      example: "2026-11-04"
-  responses:
-    FechaMalFormateada:
-      description: La fecha está mal formateada
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/Mensaje' }
-          example: { mensaje: La fecha esta mal formateada }
-    FechaNoExiste:
-      description: La fecha no existe en el calendario
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/Mensaje' }
-          example: { mensaje: La fecha no existe }
+      description: Fecha de inicio (AAAA-MM-DD)
+      schema:
+        type: string
+        format: date
+      example: '2026-11-02'
+    To:
+      name: to
+      in: query
+      required: true
+      description: Fecha de fin (AAAA-MM-DD). No puede ser anterior a `from`.
+      schema:
+        type: string
+        format: date
+      example: '2026-11-06'
   schemas:
     Mensaje:
       type: object
       properties:
-        mensaje: { type: string }
+        mensaje:
+          type: string
+    Respuesta:
+      type: object
+      properties:
+        status:
+          type: boolean
+        mensaje:
+          type: string
     AuthRequest:
       type: object
-      description: Credenciales de usuario para login y registro
-      required: [username, password]
+      required:
+        - username
+        - password
       properties:
-        username: { type: string, description: Nombre de usuario, example: jperez }
-        password: { type: string, description: Contraseña, example: secreto123 }
+        username:
+          type: string
+          example: jperez
+          description: Nombre de usuario
+        password:
+          type: string
+          example: secreto123
+          description: Contraseña
+      description: Credenciales para iniciar sesión o registrarse
     Usuario:
       type: object
-      description: Usuario de la aplicación
       properties:
-        id: { type: integer, format: int64, example: 1 }
-        username: { type: string, description: Nombre de usuario (único), example: jperez }
-        password: { type: string, description: Contraseña del usuario, example: secreto123 }
-        status: { type: boolean, description: Usuario activo, example: true }
-        role: { type: string, description: Rol del usuario, example: PROFESOR }
+        id:
+          type: integer
+          format: int64
+          example: 1
+        username:
+          type: string
+          example: jperez
+          description: Nombre de usuario (único)
+        role:
+          type: string
+          description: 'Rol: user, profesor o admin'
+          example: profesor
+        createdAt:
+          type: string
+          format: date-time
+      description: Usuario de la aplicación
     Profesor:
       type: object
-      description: Profesor del centro
       properties:
-        id: { type: integer, format: int64, example: 1 }
-        usuario: { $ref: '#/components/schemas/Usuario' }
-        dni: { type: string, description: DNI del profesor (único), example: 12345678A }
-        nombre: { type: string, example: María }
-        apellidos: { type: string, example: García López }
-        email: { type: string, description: Correo electrónico (único), example: maria.garcia@centro.es }
-        activo: { type: boolean, description: Indica si el profesor está activo, example: true }
-        centro: { type: string, description: Centro educativo, example: IES Ejemplo }
+        id:
+          type: integer
+          format: int64
+          example: 1
+        usuario:
+          $ref: '#/components/schemas/Usuario'
+        dni:
+          type: string
+          example: 12345678A
+          description: DNI (único)
+        nombre:
+          type: string
+          example: María
+          description: Nombre
+        apellidos:
+          type: string
+          example: García López
+          description: Apellidos
+        email:
+          type: string
+          example: maria.garcia@centro.es
+          description: Correo (único)
+        centro:
+          type: string
+          example: IES Ejemplo
+          description: Centro educativo
+      description: Profesor del centro
+    ProfesorRequest:
+      type: object
+      required:
+        - username
+        - password
+        - dni
+        - nombre
+        - apellidos
+        - email
+        - centro
+      properties:
+        username:
+          type: string
+          example: mgarcia
+          description: Nombre de usuario
+        password:
+          type: string
+          example: secreto123
+          description: Contraseña
+        dni:
+          type: string
+          example: 12345678A
+          description: DNI
+        nombre:
+          type: string
+          example: María
+          description: Nombre
+        apellidos:
+          type: string
+          example: García López
+          description: Apellidos
+        email:
+          type: string
+          example: maria.garcia@centro.es
+          description: Correo electrónico
+        centro:
+          type: string
+          example: IES Ejemplo
+          description: Centro educativo
+      description: Datos para crear un profesor (usuario + ficha)
+    Curso:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        nombre:
+          type: string
+          example: 2025-2026 IESMZ
+          description: Nombre del curso
+        fechaInicio:
+          type: string
+          format: date
+          example: '2025-09-14'
+          description: Fecha de inicio
+        fechaFin:
+          type: string
+          format: date
+          example: '2026-06-15'
+          description: Fecha de fin
+      description: Curso escolar
+    CursoRequest:
+      type: object
+      required:
+        - nombre
+        - fechaInicio
+        - fechaFin
+      properties:
+        nombre:
+          type: string
+          example: 2025-2026 IESMZ
+          description: Nombre del curso
+        fechaInicio:
+          type: string
+          format: date
+          example: '2025-09-14'
+          description: Fecha de inicio
+        fechaFin:
+          type: string
+          format: date
+          example: '2026-06-15'
+          description: Fecha de fin
+    Solicitud:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        profesor:
+          $ref: '#/components/schemas/Profesor'
+        curso:
+          $ref: '#/components/schemas/Curso'
+        fecha_solicitud:
+          type: string
+          format: date
+        fecha_inicio:
+          type: string
+          format: date
+        fecha_fin:
+          type: string
+          format: date
+        estado:
+          type: string
+          example: pendiente
+          description: Estado de la solicitud
+        motivo:
+          type: string
+          description: Motivo
+        plan_actividades:
+          type: string
+          description: Plan de actividades para ese día
+        observaciones:
+          type: string
+          description: Observaciones
+      description: Solicitud de un profesor
