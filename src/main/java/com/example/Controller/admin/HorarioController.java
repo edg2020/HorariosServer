@@ -11,6 +11,7 @@ import java.util.Map;
 @RestController("horarioAdminController")
 @RequestMapping("/api/admin/horarios")
 public class HorarioController {
+<<<<<<< HEAD
 
     @PersistenceContext
     private EntityManager em;
@@ -50,4 +51,6 @@ public class HorarioController {
                         "modulo", String.valueOf(h.getModulo())))
                 .toList();
     }
+=======
+>>>>>>> 54c8862 (FIX)
 }

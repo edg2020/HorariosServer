@@ -3,6 +3,7 @@ package com.example.Model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.CurrentTimestamp;
 
 import java.time.LocalDate;
 
@@ -24,7 +25,8 @@ public class Solicitud {
     @JoinColumn(name = "id_curso", unique = true)
     private Curso curso;
 
-    @Column(name = "fecha_solicitud")
+    @CurrentTimestamp
+    @Column(name = "fecha_solicitud", nullable = false)
     private LocalDate fecha_solicitud;
 
     @Column(name = "fecha_inicio")

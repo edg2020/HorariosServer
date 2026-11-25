@@ -36,6 +36,24 @@ public class ProfesorController {
 
     @PutMapping("/editar")
     public ResponseEntity<?> editarProfesor(@RequestBody Profesor profesor) {
-        return ResponseEntity.ok(Map.of("mensaje", "Profesor editado correctamente"));
+        Profesor _profesor = profesorRepository.findById(profesor.getId())
+                .orElse(null);
+
+        if (_profesor == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        _profesor.setDni(profesor.getDni());
+        _profesor.setNombre(profesor.getNombre());
+        _profesor.setApellidos(profesor.getApellidos());
+        _profesor.setEmail(profesor.getEmail());
+        _profesor.setActivo(profesor.isActivo());
+        _profesor.setCentro(profesor.getCentro());
+
+        profesorRepository.save(_profesor);
+
+        return ResponseEntity.ok(
+                Map.of("mensaje", "Profesor editado correctamente")
+        );
     }
 }
