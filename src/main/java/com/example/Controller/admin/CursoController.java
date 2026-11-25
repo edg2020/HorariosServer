@@ -23,12 +23,30 @@ public class CursoController {
 
     @PostMapping("/crear")
     public ResponseEntity<?> crearCurso(@RequestBody Curso curso) {
+        if (cursoRepository.existsByNombre(curso.getNombre())) {
+            return ResponseEntity.ok(Map.of("mensaje", "Curso con ese nombre ya existe"));
+        }
         cursoRepository.save(curso);
         return ResponseEntity.ok(Map.of("mensaje", "Curso creado correctamente"));
     }
 
     @PutMapping("/editar")
     public ResponseEntity<?> editarCurso(@RequestBody Curso curso) {
-        return ResponseEntity.ok(Map.of("mensaje", "Curso editado correctamente"));
+        Curso _curso = cursoRepository.findById(curso.getId())
+                .orElse(null);
+
+        if (_curso == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        _curso.setNombre(curso.getNombre());
+        _curso.setFechaInicio(curso.getFechaInicio());
+        _curso.setFechaFin(curso.getFechaFin());
+
+        cursoRepository.save(_curso);
+
+        return ResponseEntity.ok(
+                Map.of("mensaje", "Curso editado correctamente")
+        );
     }
 }

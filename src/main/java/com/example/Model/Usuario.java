@@ -5,40 +5,38 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
 
 @Entity
+@Getter
+@Setter
 @Data
 @Table(schema = "usuario")
 public class Usuario {
 
-    @Setter
-    @Getter
     @Id
-    @JsonIgnore
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Setter
-    @Getter
     @Column(name = "username", unique = true)
     private String username;
 
-    @Setter
-    @Getter
     @JsonIgnore
     @Column(name = "password")
     private String password;
 
-    @Setter
-    @Getter
     @JsonIgnore
     @Column(name = "status")
     private boolean status = true;
 
-    @Setter
-    @Getter
     @Column(name = "rol")
     private String role = "user";
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
 
     public Usuario() {
     }

@@ -3,18 +3,14 @@ package com.example.Model;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public class Session {
 
-    @Getter
-    @Setter
     private Long id;
 
-    @Getter
-    @Setter
     private String username;
 
-    @Getter
-    @Setter
     private String role;
 
     public Session(Long id, String username, String role) {
