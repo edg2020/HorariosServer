@@ -36,5 +36,4 @@ public class Horario {
 
     @Column(name = "modulo")
     private String modulo;
-
 }

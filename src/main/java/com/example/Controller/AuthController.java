@@ -75,22 +75,17 @@ public class AuthController {
                     ));
         }
 
+        // Generando el JWT token con algunos datos como id,username,role
         String token = jwtService.generateToken(
                 user.getId(),
                 user.getUsername(),
                 user.getRole()
         );
 
-        Cookie cookie = new Cookie("token", token);
-
-        cookie.setMaxAge(60 * 60);
-        cookie.setPath("/");
-
-        response.addCookie(cookie);
-
         return ResponseEntity.ok(Map.of(
                 "status", true,
-                "mensaje", "Inicio de sesión correcto"
+                "mensaje", "Inicio de sesión correcto",
+                "token", token
         ));
     }
 

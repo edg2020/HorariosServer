@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -32,22 +33,25 @@ public class RequestInterceptor extends OncePerRequestFilter {
         try {
             UserSession session = new UserSession();
 
-            Cookie[] cookies = request.getCookies();
+            String jwt = null;
 
-            if (cookies != null) {
-                for (Cookie cookie : cookies) {
-                    switch (cookie.getName()) {
-                        case "token":
-                            Session session_extraida = jwtService.verifyAndExtract(cookie.getValue());
+            String authorization = request.getHeader("Authorization");
 
-                            if (session_extraida != null) {
-                                session.setAuthenticated(true);
-                                session.setUsername(session_extraida.getUsername());
-                                session.setRole(session_extraida.getRole());
-                            }
-                    }
+            if (authorization != null && authorization.startsWith("Bearer ")) {
+                jwt = authorization.substring(7);
+            }
+
+            if (jwt != null && !jwt.isBlank()) {
+                Session extractedSession = jwtService.verifyAndExtract(jwt);
+
+                if (extractedSession != null) {
+                    session.setAuthenticated(true);
+                    session.setUsername(extractedSession.getUsername());
+                    session.setRole(extractedSession.getRole());
                 }
             }
+
+            System.out.println(session.toString());
 
             UserSessionContext.set(session);
 
