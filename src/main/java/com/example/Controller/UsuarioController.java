@@ -5,9 +5,7 @@ import com.example.Repository.UsuarioRepository;
 import com.example.Security.UserSession;
 import com.example.Security.UserSessionContext;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 import java.util.Optional;
@@ -38,6 +36,25 @@ public class UsuarioController {
         return ResponseEntity.ok(Map.of(
                 "status", true,
                 "user", user
+        ));
+    }
+
+    @PutMapping("/editar")
+    public ResponseEntity<?> editarUsuario() {
+        UserSession userSession = UserSessionContext.get();
+
+        Usuario user = usuarioRepository.findByUsername(userSession.getUsername())
+                        .orElse(null);
+
+        if (user == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // Editar usuario
+
+        return ResponseEntity.ok(Map.of(
+                "status", true,
+                "mensaje", "Perfil ha sido editado correctamente"
         ));
     }
 

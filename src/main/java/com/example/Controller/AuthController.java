@@ -75,11 +75,15 @@ public class AuthController {
                     ));
         }
 
-        String token = jwtService.generateToken(user.getId(), user.getUsername(), user.getRole());
+        String token = jwtService.generateToken(
+                user.getId(),
+                user.getUsername(),
+                user.getRole()
+        );
 
         Cookie cookie = new Cookie("token", token);
 
-        cookie.setMaxAge(0);
+        cookie.setMaxAge(60 * 60);
         cookie.setPath("/");
 
         response.addCookie(cookie);
