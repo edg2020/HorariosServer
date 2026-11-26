@@ -2,11 +2,13 @@ package com.example.Controller.admin;
 
 import com.example.Model.Curso;
 import com.example.Repository.CursoRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController("cursoAdminController")
 @RequestMapping("/api/admin/cursos")
@@ -47,6 +49,27 @@ public class CursoController {
 
         return ResponseEntity.ok(
                 Map.of("mensaje", "Curso editado correctamente")
+        );
+    }
+
+    @PostMapping("/search")
+    public ResponseEntity<?> buscarCurso(@RequestBody String nombre) {
+        Optional<List<Curso>> cursos = cursoRepository.findByNombre(nombre);
+
+        if (cursos.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of(
+                            "status", false,
+                            "mensaje", "No hay cursos con ese nombre"
+                    ));
+        }
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "status", true,
+                        "cursos", cursos
+                )
         );
     }
 }

@@ -56,4 +56,9 @@ public class ProfesorController {
                 Map.of("mensaje", "Profesor editado correctamente")
         );
     }
+
+    @PostMapping("/search")
+    public ResponseEntity<?> buscarProfesor() {
+        return ResponseEntity.ok().build();
+    }
 }
