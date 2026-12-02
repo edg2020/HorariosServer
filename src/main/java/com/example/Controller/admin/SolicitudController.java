@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController("solicitudAdminController")
 @RequestMapping("/api/admin/solicitudes")
@@ -38,5 +39,21 @@ public class SolicitudController {
         return ResponseEntity.ok(
                 Map.of("mensaje", "Solicitud editado correctamente")
         );
+    }
+
+    @PostMapping("/aprobar")
+    public ResponseEntity<?> aprobarSolicitud(@RequestBody Long solicitud_id) {
+        Optional<Solicitud> solicitud = solicitudRepository.findById(solicitud_id);
+
+        if (solicitud.isEmpty()) {
+            return ResponseEntity.ok(Map.of(
+                    "status", false,
+                    "mensaje", "La solicitud no existe"
+            ));
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "mensaje", "La solicitud ha sido aprobada"
+        ));
     }
 }

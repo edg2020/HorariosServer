@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.Optional;
 
 @RestController("solicitudController")
 @RequestMapping("/api/solicitud")
@@ -17,6 +18,23 @@ public class SolicitudController {
 
     public SolicitudController(SolicitudRepository solicitudRepository) {
         this.solicitudRepository = solicitudRepository;
+    }
+
+    @GetMapping("")
+    public ResponseEntity<?> misSolicitudes() {
+        UserSession userSession = UserSessionContext.get();
+
+        Optional<Solicitud> solicitud = solicitudRepository.findByProfesor_Usuario_Username(userSession.getUsername());
+
+        if (solicitud.isEmpty()) {
+            return ResponseEntity.ok(Map.of(
+                    "mensaje", "El profesor no tiene solicitudes"
+            ));
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "solicitud", solicitud
+        ));
     }
 
     @PostMapping("/crear")
