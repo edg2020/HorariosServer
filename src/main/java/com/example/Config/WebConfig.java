@@ -2,7 +2,8 @@
 package com.example.Config;
 
 import com.example.Middleware.AdminInterceptor;
-import com.example.Middleware.AuthInterceptor;
+import com.example.Middleware.ProfesorInterceptor;
+
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -12,22 +13,22 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 public class WebConfig implements WebMvcConfigurer {
 
     private final AdminInterceptor adminInterceptor;
-    private final AuthInterceptor authInterceptor;
+    private final ProfesorInterceptor profesorInterceptor;
 
     public WebConfig(
             AdminInterceptor adminInterceptor,
-            AuthInterceptor authInterceptor) {
+            ProfesorInterceptor profesorInterceptor) {
         this.adminInterceptor = adminInterceptor;
-        this.authInterceptor = authInterceptor;
+        this.profesorInterceptor = profesorInterceptor;
     }
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOriginPatterns("http://localhost:*")
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedOriginPatterns("*")
+                .allowedMethods("*")
                 .allowedHeaders("*")
-                .allowCredentials(true);
+                .maxAge(3600);
     }
 
     @Override
@@ -39,10 +40,10 @@ public class WebConfig implements WebMvcConfigurer {
                         "/api/admin/**"
                 );
 
-        registry.addInterceptor(authInterceptor)
+        registry.addInterceptor(profesorInterceptor)
                 .addPathPatterns(
-                        "/api/usuario",
-                        "/api/usuario/**",
+                        "/api/profesor",
+                        "/api/profesor/**",
                         "/api/solicitud",
                         "/api/solicitud/**",
                         "/api/calendario",

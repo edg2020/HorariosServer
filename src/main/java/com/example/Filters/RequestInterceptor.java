@@ -51,8 +51,6 @@ public class RequestInterceptor extends OncePerRequestFilter {
                 }
             }
 
-            System.out.println(session.toString());
-
             UserSessionContext.set(session);
 
             filterChain.doFilter(request, response);

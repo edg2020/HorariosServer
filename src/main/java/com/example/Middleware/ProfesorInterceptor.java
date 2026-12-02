@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 @Component
-public class AuthInterceptor implements HandlerInterceptor {
+public class ProfesorInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(
@@ -17,10 +17,13 @@ public class AuthInterceptor implements HandlerInterceptor {
             HttpServletResponse response,
             Object handler
     ) throws Exception {
-
         UserSession userSession = UserSessionContext.get();
 
-        if (userSession == null || !userSession.isAuthenticated()) {
+        if (
+                userSession == null ||
+                userSession.isAuthenticated() &&
+                !"profesor".equals(userSession.getRole())
+        ) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return false;
         }

@@ -17,10 +17,13 @@ public class AdminInterceptor implements HandlerInterceptor {
             HttpServletResponse response,
             Object handler
     ) throws Exception {
-
         UserSession userSession = UserSessionContext.get();
 
-        if (userSession == null || !"admin".equals(userSession.getRole())) {
+        if (
+                userSession == null ||
+                userSession.isAuthenticated() &&
+                !"admin".equals(userSession.getRole())
+        ) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return false;
         }
