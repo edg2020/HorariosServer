@@ -1,8 +1,8 @@
 package com.example;
 
-import com.example.Model.Calendario;
-import com.example.Model.Curso;
-import com.example.Model.Profesor;
+import at.favre.lib.crypto.bcrypt.BCrypt;
+import com.example.Model.*;
+import com.example.Repository.AuthRepository;
 import com.example.Repository.CursoRepository;
 import com.example.Repository.DiaRepository;
 import com.example.Repository.ProfesorRepository;
@@ -18,27 +18,45 @@ public class DataLoader implements CommandLineRunner {
 
     private final ProfesorService profesorService;
     private final ProfesorRepository profesorRepository;
+    private final AuthRepository authRepository;
 
-    public DataLoader(ProfesorService profesorService, ProfesorRepository profesorRepository) {
+    public DataLoader(ProfesorService profesorService, ProfesorRepository profesorRepository, AuthRepository authRepository) {
         this.profesorService = profesorService;
         this.profesorRepository = profesorRepository;
+        this.authRepository = authRepository;
     }
 
     @Override
     public void run(String... args) throws Exception {
-        String username = "admin";
-        if (!profesorRepository.existsByUsuario_Username(username)) {
-            ProfesorRequest req = new ProfesorRequest(
-                    username,
-                    "$2a$12$L6FlSqpFMLSLrBpL11klTuDO2.a6cypVk3huPyvn0KOv9NK5mvHT.",
+        String admin = "admin";
+        String profesor = "profesor";
+
+        // Crear admin de prueba
+        if (!authRepository.existsByUsername(admin)) {
+            String passwordHash = "$2a$12$HDDIzsqYPEYqMLN/LjMvBumApUgIOXk8uAtdt6v.SDSArrYpvVJGa";
+
+            Usuario usuario = new Usuario(
+                    admin,
+                    passwordHash,
+                    UserRole.admin
+            );
+
+            authRepository.save(usuario);
+        }
+
+        // Crear profesor de prueba
+        if (!profesorRepository.existsByUsuario_Username(profesor)) {
+            ProfesorRequest pr = new ProfesorRequest(
+                    profesor,
+                    "profesor123",
                     "123456789B",
-                    "Admin Nombre",
-                    "Admin Apellidos",
-                    "admin@admin.com",
+                    "Profesor Nombre",
+                    "Profesor Apellidos",
+                    "profesor@profesor.com",
                     "IES MARCOS ZARAGOZA"
             );
 
-            Profesor profesor = profesorService.crearProfesor(req);
+            profesorService.crearProfesor(pr);
         }
     }
 }

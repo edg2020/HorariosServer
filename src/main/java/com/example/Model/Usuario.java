@@ -30,8 +30,9 @@ public class Usuario {
     @Column(name = "status")
     private boolean status = true;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "role")
-    private UserRole role = UserRole.Profesor;
+    private UserRole role = UserRole.profesor;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)
@@ -51,5 +52,11 @@ public class Usuario {
     public Usuario(String username, String password) {
         this.username = username;
         this.password = password;
+    }
+
+    public Usuario(String username, String password, UserRole role) {
+        this.username = username;
+        this.password = password;
+        this.role = role;
     }
 }

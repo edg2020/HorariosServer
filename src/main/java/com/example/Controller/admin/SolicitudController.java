@@ -2,6 +2,7 @@ package com.example.Controller.admin;
 
 import com.example.Model.Solicitud;
 import com.example.Repository.SolicitudRepository;
+import com.example.dto.SolicitudDTO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,7 +14,7 @@ import java.util.Optional;
 @RequestMapping("/api/admin/solicitudes")
 public class SolicitudController {
 
-    private SolicitudRepository solicitudRepository;
+    private final SolicitudRepository solicitudRepository;
 
     public SolicitudController(SolicitudRepository solicitudRepository) {
         this.solicitudRepository = solicitudRepository;
@@ -21,7 +22,20 @@ public class SolicitudController {
 
     // /api/admin/solicitudes
     @GetMapping("")
-    public List<Solicitud> getSolicitudes() { return solicitudRepository.findAll(); }
+    public List<SolicitudDTO> getSolicitudes() {
+        return solicitudRepository.findAll()
+                .stream()
+                .map(s -> new SolicitudDTO(
+                        s.getId(),
+                        s.getProfesor().getNombre() + " " + s.getProfesor().getApellidos(),
+                        s.getCurso().getId(),
+                        s.getFecha_solicitud(),
+                        s.getFechas(),
+                        s.getEstado(),
+                        s.getMotivo()
+                ))
+                .toList();
+    }
 
     // /api/admin/solicitudes/editar
     @PutMapping("/editar")

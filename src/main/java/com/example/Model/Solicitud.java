@@ -6,6 +6,8 @@ import lombok.Setter;
 import org.hibernate.annotations.CurrentTimestamp;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -29,14 +31,12 @@ public class Solicitud {
     @Column(name = "fecha_solicitud", nullable = false)
     private LocalDate fecha_solicitud;
 
-    @Column(name = "fecha_inicio")
-    private LocalDate fecha_inicio;
+    @ElementCollection
+    private List<LocalDate> fechas = new ArrayList<>();
 
-    @Column(name = "fecha_fin")
-    private LocalDate fecha_fin;
-
+    @Enumerated(EnumType.STRING)
     @Column(name = "estado")
-    private String estado;
+    private SolicitudEstado estado = SolicitudEstado.pendiente;
 
     @Column(name = "motivo")
     private String motivo;
@@ -46,4 +46,14 @@ public class Solicitud {
 
     @Column(name = "observaciones")
     private String observaciones;
+
+    public Solicitud(Profesor profesor, Curso curso, List<LocalDate> fechas, String motivo) {
+        this.profesor = profesor;
+        this.curso = curso;
+        this.fechas = fechas;
+        this.motivo = motivo;
+    }
+
+    public Solicitud() {
+    }
 }
