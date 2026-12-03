@@ -34,10 +34,8 @@ public class Calendario {
 
     public Calendario(Long id_curso,
                       LocalDate fecha_dia, boolean es_lectivo) {
-
         this.id_curso = new Curso();
         this.id_curso.setId(id_curso);
-
         this.fecha = fecha_dia;
         this.es_lectivo = es_lectivo;
     }

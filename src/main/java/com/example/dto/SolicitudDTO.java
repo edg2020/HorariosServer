@@ -8,7 +8,6 @@ import java.util.List;
 public record SolicitudDTO(
         Long id,
         String profesor,
-        Long id_curso,
         LocalDate fecha_solicitud,
         List<LocalDate> fechas,
         SolicitudEstado estado,

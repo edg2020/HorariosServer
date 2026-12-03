@@ -1,11 +1,15 @@
 package com.example.Controller.admin;
 
+import com.example.Model.Calendario;
 import com.example.Model.Curso;
+import com.example.Repository.CalendarioRepository;
 import com.example.Repository.CursoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,9 +19,11 @@ import java.util.Optional;
 public class CursoController {
 
     private CursoRepository cursoRepository;
+    private CalendarioRepository calendarioRepository;
 
-    public CursoController(CursoRepository cursoRepository) {
+    public CursoController(CursoRepository cursoRepository, CalendarioRepository calendarioRepository) {
         this.cursoRepository = cursoRepository;
+        this.calendarioRepository = calendarioRepository;
     }
 
     // GET /api/admin/cursos
@@ -52,12 +58,24 @@ public class CursoController {
         }
 
         curso.setNombre(nombre);
-        Curso guardado = cursoRepository.save(curso);
+        cursoRepository.save(curso);
+
+        for (LocalDate fecha = curso.getFechaInicio();
+             !fecha.isAfter(curso.getFechaFin());
+             fecha = fecha.plusDays(1)) {
+
+            Calendario calendario = new Calendario(
+                    curso.getId(),
+                    fecha,
+                    fecha.getDayOfWeek() != DayOfWeek.SATURDAY || fecha.getDayOfWeek() != DayOfWeek.SUNDAY
+            );
+
+            calendarioRepository.save(calendario);
+        }
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "status", true,
-                "mensaje", "Curso creado correctamente",
-                "id", guardado.getId()
+                "mensaje", "Curso creado correctamente"
         ));
     }
 

@@ -28,7 +28,6 @@ public class SolicitudController {
                 .map(s -> new SolicitudDTO(
                         s.getId(),
                         s.getProfesor().getNombre() + " " + s.getProfesor().getApellidos(),
-                        s.getCurso().getId(),
                         s.getFecha_solicitud(),
                         s.getFechas(),
                         s.getEstado(),
