@@ -28,14 +28,17 @@ public class SolicitudController {
 
         if (solicitud.isEmpty()) {
             return ResponseEntity.ok(Map.of(
+                    "status", false,
                     "mensaje", "El profesor no tiene solicitudes"
             ));
         }
 
         return ResponseEntity.ok(Map.of(
+                "status", true,
                 "solicitud", solicitud
         ));
     }
+
 
     @PostMapping("/crear")
     public ResponseEntity<?> crearSolicitud(@RequestBody Solicitud solicitud) {
@@ -44,6 +47,7 @@ public class SolicitudController {
         if (solicitudRepository.existsByProfesor_Usuario_Username(userSession.getUsername())) {
             return ResponseEntity.ok(
                     Map.of(
+                            "status", false,
                             "mensaje", "Ya existe una solicitud creada"
                     )
             );
@@ -51,10 +55,9 @@ public class SolicitudController {
 
         solicitudRepository.save(solicitud);
 
-        return ResponseEntity.ok(
-                Map.of(
-                        "mensaje", "Solicitud creada correctamente"
-                )
-        );
+        return ResponseEntity.ok(Map.of(
+                "status", true,
+                "mensaje", "Solicitud creada correctamente"
+                ));
     }
 }

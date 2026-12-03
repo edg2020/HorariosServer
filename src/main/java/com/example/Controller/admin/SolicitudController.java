@@ -19,9 +19,11 @@ public class SolicitudController {
         this.solicitudRepository = solicitudRepository;
     }
 
+    // /api/admin/solicitudes
     @GetMapping("")
     public List<Solicitud> getSolicitudes() { return solicitudRepository.findAll(); }
 
+    // /api/admin/solicitudes/editar
     @PutMapping("/editar")
     public ResponseEntity<?> editarSolicitud(@RequestBody Solicitud solicitud) {
         Solicitud _solicitud = solicitudRepository.findById(solicitud.getId())
@@ -41,6 +43,7 @@ public class SolicitudController {
         );
     }
 
+    // /api/admin/solicitudes/aprobar
     @PostMapping("/aprobar")
     public ResponseEntity<?> aprobarSolicitud(@RequestBody Long solicitud_id) {
         Optional<Solicitud> solicitud = solicitudRepository.findById(solicitud_id);

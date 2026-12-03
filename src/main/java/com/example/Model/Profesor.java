@@ -35,7 +35,7 @@ public class Profesor {
 
     @JsonIgnore
     @Column(name = "activo")
-    private boolean activo;
+    private boolean activo = true;
 
     @Column(name = "centro")
     private String centro;

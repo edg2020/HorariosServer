@@ -20,9 +20,11 @@ public class CursoController {
         this.cursoRepository = cursoRepository;
     }
 
+    // GET /api/admin/cursos
     @GetMapping("")
     public List<Curso> getCursos() { return cursoRepository.findAll(); }
 
+    // POST /api/admin/cursos/crear
     @PostMapping("/crear")
     public ResponseEntity<?> crearCurso(@RequestBody Curso curso) {
         if (cursoRepository.existsByNombre(curso.getNombre())) {
@@ -32,29 +34,40 @@ public class CursoController {
         return ResponseEntity.ok(Map.of("mensaje", "Curso creado correctamente"));
     }
 
+    // PUT /api/admin/cursos/editar
     @PutMapping("/editar")
-    public ResponseEntity<?> editarCurso(@RequestBody Curso curso) {
-        Curso _curso = cursoRepository.findById(curso.getId())
+    public ResponseEntity<?> editarCurso(@RequestBody Curso cursoEditar) {
+        Curso curso = cursoRepository.findById(cursoEditar.getId())
                 .orElse(null);
 
-        if (_curso == null) {
+        if (curso == null) {
             return ResponseEntity.notFound().build();
         }
 
-        _curso.setNombre(curso.getNombre());
-        _curso.setFechaInicio(curso.getFechaInicio());
-        _curso.setFechaFin(curso.getFechaFin());
+        curso.setNombre(curso.getNombre());
+        curso.setFechaInicio(curso.getFechaInicio());
+        curso.setFechaFin(curso.getFechaFin());
 
-        cursoRepository.save(_curso);
+        cursoRepository.save(curso);
 
         return ResponseEntity.ok(
                 Map.of("mensaje", "Curso editado correctamente")
         );
     }
 
-    @PostMapping("/search")
-    public ResponseEntity<?> buscarCurso(@RequestBody String nombre) {
-        Optional<List<Curso>> cursos = cursoRepository.findByNombre(nombre);
+    // POST /api/admin/cursos/buscar
+    @PostMapping("/buscar")
+    public ResponseEntity<?> buscarCurso(@RequestBody String cursoNombre) {
+        if (cursoNombre.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of(
+                        "status", false,
+                        "mensaje", "El nombre no puede estar vacio"
+                    ));
+        }
+
+        List<Curso> cursos = cursoRepository.findByNombreContainingIgnoreCase(cursoNombre);
 
         if (cursos.isEmpty()) {
             return ResponseEntity
@@ -71,5 +84,22 @@ public class CursoController {
                         "cursos", cursos
                 )
         );
+    }
+
+    // DELETE /api/admin/curso/eliminar
+    @DeleteMapping("/eliminar")
+    public ResponseEntity<?> eliminarCurso(@RequestBody Long cursoId) {
+        Optional<Curso> curso = cursoRepository.findById(cursoId);
+
+        if (curso.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        cursoRepository.delete(curso.get());
+
+        return ResponseEntity.ok(Map.of(
+                "status", false,
+                "mensaje", "El curso ha sido eliminado"
+        ));
     }
 }

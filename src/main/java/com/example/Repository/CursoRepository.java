@@ -8,6 +8,8 @@ import java.util.Optional;
 
 public interface CursoRepository extends JpaRepository<Curso, String> {
     boolean existsByNombre(String nombre);
+
     Optional<Curso> findById(Long id);
-    Optional<List<Curso>> findByNombre(String nombre);
+
+    List<Curso> findByNombreContainingIgnoreCase(String nombre);
 }

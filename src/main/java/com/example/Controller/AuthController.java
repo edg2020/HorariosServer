@@ -1,11 +1,9 @@
 package com.example.Controller;
 
-import com.example.Model.Session;
 import com.example.Model.Usuario;
 import com.example.Repository.AuthRepository;
 import com.example.Service.JwtService;
 import com.example.dto.AuthRequest;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -15,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import at.favre.lib.crypto.bcrypt.BCrypt;
+import com.example.Model.UserRole;
 
 import java.util.Map;
 
@@ -33,8 +32,10 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(HttpServletResponse response, @RequestBody AuthRequest authRequest) {
+
         if (authRequest.getUsername() == null || authRequest.getPassword() == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
                     .body(Map.of(
                             "status", false,
                             "mensaje", "Falta el usuario o la contraseña"
@@ -45,7 +46,8 @@ public class AuthController {
         String password = authRequest.getPassword();
 
         if (username.trim().isEmpty() || password.trim().isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
                     .body(Map.of(
                             "status", false,
                             "mensaje", "Falta el usuario o la contraseña"
@@ -57,7 +59,8 @@ public class AuthController {
                 .orElse(null);
 
         if (user == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
                     .body(Map.of(
                             "status", false,
                             "mensaje", "El usuario no existe"
@@ -75,61 +78,21 @@ public class AuthController {
                     ));
         }
 
+        Long user_id = user.getId();
+        String user_username = user.getUsername();
+        UserRole user_role = user.getRole();
+
         // Generando el JWT token con algunos datos como id,username,role
         String token = jwtService.generateToken(
-                user.getId(),
-                user.getUsername(),
-                user.getRole()
+                user_id,
+                user_username,
+                user_role.name()
         );
 
         return ResponseEntity.ok(Map.of(
                 "status", true,
                 "mensaje", "Inicio de sesión correcto",
                 "token", token
-        ));
-    }
-
-    @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody AuthRequest authRequest) {
-        if (authRequest.getUsername() == null || authRequest.getPassword() == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of(
-                            "status", false,
-                            "mensaje", "Falta el usuario o la contraseña"
-                    ));
-        }
-
-        String username = authRequest.getUsername();
-        String password = authRequest.getPassword();
-
-        if (username.trim().isEmpty() || password.trim().isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of(
-                            "status", false,
-                            "mensaje", "Falta el usuario o la contraseña"
-                    ));
-        }
-
-        boolean userExists = authRepository
-                .existsByUsername(username);
-
-        if (userExists) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of(
-                            "status", false,
-                            "mensaje", "El usuario ya existe"
-                    ));
-        }
-
-        String hash = BCrypt.withDefaults()
-                .hashToString(12, password.toCharArray());
-
-        Usuario user = new Usuario(username, hash);
-        authRepository.save(user);
-
-        return ResponseEntity.ok(Map.of(
-                "status", false,
-                "mensaje", "El usuario ha sido registrado correctamente"
         ));
     }
 }

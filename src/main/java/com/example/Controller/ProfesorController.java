@@ -20,8 +20,8 @@ public class ProfesorController {
         this.profesorRepository = profesorRepository;
     }
 
-    @GetMapping("/profile")
-    public ResponseEntity<?> getProfile() {
+    @GetMapping("/perfil")
+    public ResponseEntity<?> getPerfil() {
         UserSession userSession = UserSessionContext.get();
 
         Optional<Profesor> profesor = profesorRepository.findByUsuarioUsername(userSession.getUsername());
