@@ -25,11 +25,38 @@ public class CursoController {
 
     @PostMapping("/crear")
     public ResponseEntity<?> crearCurso(@RequestBody Curso curso) {
-        if (cursoRepository.existsByNombre(curso.getNombre())) {
-            return ResponseEntity.ok(Map.of("mensaje", "Curso con ese nombre ya existe"));
+        String nombre = curso.getNombre() == null ? "" : curso.getNombre().trim();
+
+        if (nombre.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "status", false,
+                    "mensaje", "El nombre del curso es obligatorio"
+            ));
         }
-        cursoRepository.save(curso);
-        return ResponseEntity.ok(Map.of("mensaje", "Curso creado correctamente"));
+
+        if (curso.getFechaInicio() != null && curso.getFechaFin() != null
+                && curso.getFechaFin().isBefore(curso.getFechaInicio())) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "status", false,
+                    "mensaje", "La fecha de fin no puede ser anterior a la de inicio"
+            ));
+        }
+
+        if (cursoRepository.existsByNombre(nombre)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "status", false,
+                    "mensaje", "Curso con ese nombre ya existe"
+            ));
+        }
+
+        curso.setNombre(nombre);
+        Curso guardado = cursoRepository.save(curso);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "status", true,
+                "mensaje", "Curso creado correctamente",
+                "id", guardado.getId()
+        ));
     }
 
     @PutMapping("/editar")
