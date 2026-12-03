@@ -28,13 +28,11 @@ public class SolicitudController {
 
         if (solicitud.isEmpty()) {
             return ResponseEntity.ok(Map.of(
-                    "status", false,
-                    "mensaje", "No tienes solicitudes"
+                    "mensaje", "El profesor no tiene solicitudes"
             ));
         }
 
         return ResponseEntity.ok(Map.of(
-                "status", true,
                 "solicitud", solicitud
         ));
     }

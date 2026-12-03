@@ -30,7 +30,6 @@ public class ProfesorService {
         usuario.setPassword(
                 BCrypt.withDefaults().hashToString(12, request.password().toCharArray())
         );
-        usuario.setRole("profesor");
         usuario.setStatus(true);
 
         Usuario usuarioGuardado = usuarioRepository.save(usuario);

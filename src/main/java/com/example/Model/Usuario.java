@@ -24,14 +24,14 @@ public class Usuario {
     private String username;
 
     @JsonIgnore
-    @Column(name = "password")
+    @Column(name = "password", nullable = false)
     private String password;
 
     @Column(name = "status")
     private boolean status = true;
 
-    @Column(name = "rol")
-    private String role = "user";
+    @Column(name = "role")
+    private UserRole role = UserRole.Profesor;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)
@@ -40,7 +40,7 @@ public class Usuario {
     public Usuario() {
     }
 
-    public Usuario(Long id, String username, String password, boolean status, String role) {
+    public Usuario(Long id, String username, String password, boolean status, UserRole role) {
         this.id = id;
         this.username = username;
         this.password = password;

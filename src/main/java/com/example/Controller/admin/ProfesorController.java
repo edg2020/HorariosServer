@@ -4,6 +4,7 @@ import com.example.Model.Profesor;
 import com.example.Repository.ProfesorRepository;
 import com.example.Service.ProfesorService;
 import com.example.dto.ProfesorRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,15 +26,18 @@ public class ProfesorController {
         this.profesorRepository = profesorRepository;
     }
 
+    // GET /api/admin/profesores
     @GetMapping("")
     public List<Profesor> getProfesores() { return profesorRepository.findAll(); }
 
+    // POST /api/admin/profesores/crear
     @PostMapping("/crear")
     public ResponseEntity<?> crearProfesor(@RequestBody ProfesorRequest request) {
         Profesor profesor = profesorService.crearProfesor(request);
         return ResponseEntity.ok(Map.of("mensaje", "Profesor creado correctamente"));
     }
 
+    // PUT /api/admin/profesores/editar
     @PutMapping("/editar")
     public ResponseEntity<?> editarProfesor(@RequestBody Profesor profesor) {
         Profesor _profesor = profesorRepository.findById(profesor.getId())
@@ -57,8 +61,34 @@ public class ProfesorController {
         );
     }
 
-    @PostMapping("/search")
-    public ResponseEntity<?> buscarProfesor() {
-        return ResponseEntity.ok().build();
+    // POST /api/admin/profesores/buscar
+    @PostMapping("/buscar")
+    public ResponseEntity<?> buscarProfesor(@RequestBody String profesorNombre) {
+        if (profesorNombre.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of(
+                            "status", false,
+                            "mensaje", "EL nombre no puede estar vacio"
+                    ));
+        }
+
+        List<Profesor> profesores = profesorRepository.buscarPorNombreCompleto(profesorNombre);
+
+        if (profesores.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of(
+                            "status", false,
+                            "mensaje", "No hay profesores con ese nombre"
+                    ));
+        }
+
+        return ResponseEntity.ok(
+                Map.of(
+                    "status", true,
+                    "profesores", profesores
+                )
+        );
     }
 }
